@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LocalConnect | Professional Community Network</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBveCtiglan740R3PPhRa_0vvrhEPoAfHQ&callback=initMap" async defer></script>
+    <style>
+        #map {
+            width: 100%;
+            height: 300px;
+            border-radius: 12px;
+            margin-top: 15px;
+        }
+        .location-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 10px 0;
+            color: #666;
+            font-size: 14px;
+        }
+        .map-container {
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Three.js Background -->
+    <div id="three-canvas"></div>
+
+    <!-- Login Page -->
+    <div id="login-page" class="auth-container">
+        <div class="auth-box glass">
+            <h1>Welcome Back</h1>
+            <p>Sign in to your LocalConnect account</p>
+            <form onsubmit="App.login(event)">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="login-email" placeholder="you@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="login-password" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Sign In</button>
+            </form>
+            <div class="auth-switch">
+                Don't have an account? <a href="#" onclick="App.showSignup()">Sign up</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Signup Page -->
+    <div id="signup-page" class="auth-container hidden">
+        <div class="auth-box glass">
+            <h1>Join LocalConnect</h1>
+            <p>Create your account and start connecting</p>
+            <form onsubmit="App.signup(event)">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="signup-name" placeholder="John Doe" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="signup-email" placeholder="you@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="signup-password" placeholder="••••••••" required>
+                </div>
+                <div class="form-group">
+                    <label>Location</label>
+                    <input type="text" id="signup-location" placeholder="Your city" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Create Account</button>
+            </form>
+            <div class="auth-switch">
+                Already have an account? <a href="#" onclick="App.showLogin()">Sign in</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="hidden">
+        <nav class="navbar glass">
+            <div class="logo">Local<span>Connect</span></div>
+            <div class="nav-actions">
+                <div class="user-badge">
+                    <div class="user-avatar" id="user-avatar">U</div>
+                    <span id="user-name-display">User</span>
+                </div>
+                <button class="btn btn-secondary" onclick="App.logout()">Logout</button>
+            </div>
+        </nav>
+
+        <div class="dashboard">
+            <div class="dashboard-header">
+                <h1>Your Dashboard</h1>
+                <p>Discover and share skills with your community</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card glass">
+                    <div class="stat-value" id="stat-posts">0</div>
+                    <div class="stat-label">Your Posts</div>
+                </div>
+                <div class="stat-card glass">
+                    <div class="stat-value" id="stat-connections">0</div>
+                    <div class="stat-label">Connections Made</div>
+                </div>
+                <div class="stat-card glass">
+                    <div class="stat-value">⭐ <span id="stat-rating">5.0</span></div>
+                    <div class="stat-label">Trust Score</div>
+                </div>
+            </div>
+
+            <div class="main-grid">
+                <aside class="sidebar">
+                    <div class="card glass">
+                        <h3>Post a Skill</h3>
+                        <div class="form-group">
+                            <label>Title</label>
+                            <input type="text" id="skill-title" placeholder="e.g., Piano Lessons">
+                        </div>
+                        <div class="form-group">
+                            <label>Category</label>
+                            <select id="skill-cat">
+                                <option>Technology</option>
+                                <option>Music</option>
+                                <option>Home Repair</option>
+                                <option>Education</option>
+                                <option>Fitness</option>
+                                <option>Art & Design</option>
+                                <option>Cooking</option>
+                                <option>Language</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea id="skill-desc" rows="3" placeholder="Describe your service..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Price (₹/hour)</label>
+                            <input type="number" id="skill-price" placeholder="500">
+                        </div>
+                        <button class="btn btn-primary" onclick="App.addJob()">Post Skill</button>
+                    </div>
+
+                    <div class="card glass trust-score">
+                        <h3>Your Trust Score</h3>
+                        <div class="score-circle">
+                            <span>4.9</span>
+                        </div>
+                        <p><strong id="completed-count">5</strong> Completed Exchanges</p>
+                    </div>
+
+                    <!-- Location Map Card -->
+                    <div class="card glass">
+                        <h3>📍 Service Area</h3>
+                        <div class="location-info">
+                            <span>Noida Sector 128</span>
+                        </div>
+                        <div class="map-container">
+                            <div id="map"></div>
+                        </div>
+                    </div>
+                </aside>
+
+                <section class="feed-section">
+                    <div class="card glass">
+                        <div class="tab-buttons">
+                            <button class="tab-btn active" onclick="App.showTab('all')">All Skills</button>
+                            <button class="tab-btn" onclick="App.showTab('my-posts')">My Posts</button>
+                        </div>
+
+                        <div id="all-tab">
+                            <div class="filter-bar">
+                                <input type="text" id="search-bar" placeholder="🔍 Search for skills..." oninput="App.filterJobs()">
+                                <select id="category-filter" onchange="App.filterJobs()">
+                                    <option value="">All Categories</option>
+                                    <option>Technology</option>
+                                    <option>Music</option>
+                                    <option>Home Repair</option>
+                                    <option>Education</option>
+                                    <option>Fitness</option>
+                                    <option>Art & Design</option>
+                                    <option>Cooking</option>
+                                    <option>Language</option>
+                                </select>
+                            </div>
+
+                            <div id="job-feed" class="feed-grid"></div>
+                        </div>
+
+                        <div id="my-posts-tab" class="hidden">
+                            <div id="my-posts-list" class="my-posts-list"></div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- Job Details Modal -->
+    <div id="job-modal" class="modal">
+        <div class="modal-content glass">
+            <div class="modal-header">
+                <h2 id="modal-title">Job Details</h2>
+                <button class="close-modal" onclick="App.closeModal()">&times;</button>
+            </div>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Google Map
+        function initMap() {
+            // Coordinates for Noida Sector 128
+            const noidaSector128 = { lat: 28.5135, lng: 77.4148 };
+            
+            const map = new google.maps.Map(document.getElementById("map"), {
+                zoom: 14,
+                center: noidaSector128,
+                styles: [
+                    {
+                        "featureType": "all",
+                        "elementType": "geometry",
+                        "stylers": [{"color": "#242f3e"}]
+                    },
+                    {
+                        "featureType": "all",
+                        "elementType": "labels.text.stroke",
+                        "stylers": [{"lightness": -80}]
+                    },
+                    {
+                        "featureType": "administrative",
+                        "elementType": "labels.text.fill",
+                        "stylers": [{"color": "#746855"}]
+                    },
+                    {
+                        "featureType": "poi",
+                        "elementType": "labels.text.fill",
+                        "stylers": [{"color": "#d59563"}]
+                    }
+                ]
+            });
+
+            // Add marker for Noida Sector 128
+            const marker = new google.maps.Marker({
+                position: noidaSector128,
+                map: map,
+                title: "Noida Sector 128 - Service Area",
+                animation: google.maps.Animation.DROP
+            });
+
+            // Add info window
+            const infoWindow = new google.maps.InfoWindow({
+                content: "<div style='padding:10px;'><h4 style='margin:0 0 5px 0;'>Noida Sector 128</h4><p style='margin:0;'>LocalConnect Service Area</p></div>"
+            });
+
+            marker.addListener("click", () => {
+                infoWindow.open(map, marker);
+            });
+        }
+
+        // Make initMap available globally
+        window.initMap = initMap;
+    </script>
+
+    <script type="module" src="script.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@n8n/chat/dist/style.css" rel="stylesheet" />
+<script type="module">
+	import { createChat } from 'https://cdn.jsdelivr.net/npm/@n8n/chat/dist/chat.bundle.es.js';
+
+	createChat({
+		webhookUrl: 'https://harshdeep111.app.n8n.cloud/webhook/f8394864-78e9-47b7-847f-9067fd9b5b4d/chat'
+	});
+</script>
+</body>
+</html>
